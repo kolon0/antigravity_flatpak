@@ -1,0 +1,39 @@
+app-id: com.google.Antigravity
+runtime: org.freedesktop.Platform
+runtime-version: '25.08'
+sdk: org.freedesktop.Sdk
+base: org.electronjs.Electron2.BaseApp
+base-version: '25.08'
+command: antigravity
+finish-args:
+  - --share=network
+  - --socket=wayland
+  - --device=dri
+  - --filesystem=xdg-documents/antigravity:create
+  - --filesystem=~/.antigravity:create
+modules:
+  - name: antigravity
+    buildsystem: simple
+    build-commands:
+      - ar x antigravity.deb
+      - tar xf data.tar.*
+      - cp -r usr/share/antigravity /app/share/
+      - rm -f /app/share/antigravity/chrome-sandbox
+      - mkdir -p /app/bin
+      - echo '#!/bin/sh' > /app/bin/antigravity
+      - echo 'exec zypak-wrapper /app/share/antigravity/antigravity "$@"' >> /app/bin/antigravity
+      - chmod +x /app/bin/antigravity
+      - cp -r usr/share/applications /app/share/
+      - mv /app/share/applications/antigravity.desktop /app/share/applications/com.google.Antigravity.desktop
+      - mv /app/share/applications/antigravity-url-handler.desktop /app/share/applications/com.google.Antigravity-url-handler.desktop || true
+      - sed -i 's/^Exec=.*/Exec=antigravity %U/' /app/share/applications/com.google.Antigravity.desktop
+      - sed -i 's/^Icon=.*/Icon=com.google.Antigravity/' /app/share/applications/com.google.Antigravity.desktop
+      - install -Dm644 antigravity-512x512.png /app/share/icons/hicolor/512x512/apps/com.google.Antigravity.png
+    sources:
+      - type: file
+        url: https://us-central1-apt.pkg.dev/projects/antigravity-auto-updater-dev/pool/antigravity-debian/antigravity_1.23.2-1776332190_amd64_d29aa2e214aa69c5a7199fce43624422.deb
+        sha256: "bdd5f32d26791c36640bd2f713f5ebd6e78fe429c3cc27a72668fda6ad6317a4"
+        dest-filename: antigravity.deb
+      
+      - type: file
+        path: antigravity-512x512.png
